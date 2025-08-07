@@ -1,0 +1,140 @@
+<div class="transaction-history">
+  <div class="history-header">
+    <h2>Histórico de Transações</h2>
+    <p class="subtitle">Registro completo das conversões realizadas</p>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters-section">
+    <h3>Filtros</h3>
+    <form [formGroup]="filterForm" class="filters-form">
+      <div class="filter-row">
+        <div class="filter-group">
+          <label for="sourceCurrency">Moeda de Origem</label>
+          <select id="sourceCurrency" formControlName="sourceCurrency" class="form-control">
+            <option *ngFor="let currency of currencies" [value]="currency">{{ currency }}</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="targetCurrency">Moeda de Destino</label>
+          <select id="targetCurrency" formControlName="targetCurrency" class="form-control">
+            <option *ngFor="let currency of currencies" [value]="currency">{{ currency }}</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="dateFrom">Data Inicial</label>
+          <input type="date" id="dateFrom" formControlName="dateFrom" class="form-control">
+        </div>
+
+        <div class="filter-group">
+          <label for="dateTo">Data Final</label>
+          <input type="date" id="dateTo" formControlName="dateTo" class="form-control">
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-group">
+          <label for="minValue">Valor Mínimo</label>
+          <input type="number" id="minValue" formControlName="minValue" class="form-control" placeholder="0.00" min="0" step="0.01">
+        </div>
+
+        <div class="filter-group">
+          <label for="maxValue">Valor Máximo</label>
+          <input type="number" id="maxValue" formControlName="maxValue" class="form-control" placeholder="0.00" min="0" step="0.01">
+        </div>
+
+        <div class="filter-actions">
+          <button type="button" class="btn btn-secondary" (click)="clearFilters()">
+            Limpar Filtros
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-section" *ngIf="isLoading">
+    <p>Carregando transações...</p>
+  </div>
+
+  <!-- Tabela de Transações -->
+  <div class="table-section" *ngIf="!isLoading">
+    <div class="table-info">
+      <span class="results-count">Mostrando {{ showingRange }} transações</span>
+    </div>
+
+    <div class="table-container" *ngIf="hasTransactions">
+      <table class="transactions-table">
+        <thead>
+          <tr>
+            <th>ID da Transação</th>
+            <th>Moeda de Origem</th>
+            <th>Moeda de Destino</th>
+            <th>Valor Original</th>
+            <th>Valor Convertido</th>
+            <th>Data/Hora</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr 
+            *ngFor="let transaction of paginatedTransactions" 
+            (click)="onTransactionClick(transaction)"
+            class="transaction-row"
+          >
+            <td class="transaction-id">{{ transaction.id }}</td>
+            <td>{{ transaction.sourceCurrency }}</td>
+            <td>{{ transaction.targetCurrency }}</td>
+            <td class="value">{{ transaction.value | number:'1.2-2' }}</td>
+            <td class="converted-value">{{ transaction.convertedValue | number:'1.2-2' }}</td>
+            <td class="date">{{ transaction.date | date:'dd/MM/yyyy HH:mm' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mensagem quando não há transações -->
+    <div class="no-transactions" *ngIf="!hasTransactions">
+      <p>Nenhuma transação encontrada com os filtros aplicados.</p>
+    </div>
+
+    <!-- Paginação -->
+    <div class="pagination-section" *ngIf="hasTransactions && totalPages > 1">
+      <div class="pagination">
+        <button 
+          class="page-btn" 
+          (click)="onPageChange(currentPage - 1)"
+          [disabled]="currentPage === 1"
+        >
+          Anterior
+        </button>
+
+        <button 
+          *ngFor="let page of pageNumbers" 
+          class="page-btn"
+          [class.active]="page === currentPage"
+          (click)="onPageChange(page)"
+        >
+          {{ page }}
+        </button>
+
+        <button 
+          class="page-btn" 
+          (click)="onPageChange(currentPage + 1)"
+          [disabled]="currentPage === totalPages"
+        >
+          Próxima
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Detalhes -->
+  <app-transaction-detail-modal 
+    *ngIf="showDetailModal && selectedTransaction"
+    [transaction]="selectedTransaction"
+    (modalClosed)="closeDetailModal()"
+  ></app-transaction-detail-modal>
+</div>
+

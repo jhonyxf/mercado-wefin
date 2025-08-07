@@ -1,0 +1,97 @@
+<div class="conversion-panel">
+  <div class="panel-header">
+    <h2>Painel de Conversão de Moedas</h2>
+    <p class="subtitle">Mercado de Pulgas dos Mil Saberes - Wefin</p>
+  </div>
+
+  <!-- Taxa Atual -->
+  <div class="rate-section">
+    <div class="rate-display">
+      <h3>Taxa Atual de Conversão</h3>
+      <div class="rate-info" *ngIf="currentRate">
+        <span class="rate-value">1 Ouro Real = {{ currentRate.rate }} Tibares</span>
+        <small class="last-updated">Última atualização: {{ currentRate.lastUpdated | date:'dd/MM/yyyy HH:mm' }}</small>
+      </div>
+      <div class="loading" *ngIf="isLoading && !currentRate">
+        Carregando taxa...
+      </div>
+    </div>
+    <button class="btn btn-secondary" (click)="openRateModal()" [disabled]="isLoading">
+      Atualizar Taxa
+    </button>
+  </div>
+
+  <!-- Formulário de Conversão -->
+  <form [formGroup]="conversionForm" class="conversion-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="sourceCurrency">Moeda de Origem</label>
+        <select id="sourceCurrency" formControlName="sourceCurrency" class="form-control">
+          <option *ngFor="let currency of currencies" [value]="currency">{{ currency }}</option>
+        </select>
+      </div>
+
+      <button type="button" class="swap-btn" (click)="onCurrencySwap()" title="Trocar moedas">
+        ⇄
+      </button>
+
+      <div class="form-group">
+        <label for="targetCurrency">Moeda de Destino</label>
+        <select id="targetCurrency" formControlName="targetCurrency" class="form-control">
+          <option *ngFor="let currency of currencies" [value]="currency">{{ currency }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="amount">Valor a Converter</label>
+      <input 
+        type="number" 
+        id="amount" 
+        formControlName="amount" 
+        class="form-control"
+        placeholder="Digite o valor"
+        min="0.01"
+        step="0.01"
+      >
+      <div class="error-message" *ngIf="amountControl?.invalid && amountControl?.touched">
+        <span *ngIf="amountControl?.errors?.['required']">O valor é obrigatório</span>
+        <span *ngIf="amountControl?.errors?.['min']">O valor deve ser maior que zero</span>
+      </div>
+    </div>
+
+    <!-- Resultado da Conversão -->
+    <div class="conversion-result" *ngIf="convertedValue > 0">
+      <h4>Valor Convertido</h4>
+      <div class="result-display">
+        <span class="converted-amount">{{ convertedValue | number:'1.2-2' }}</span>
+        <span class="target-currency">{{ conversionForm.get('targetCurrency')?.value }}</span>
+      </div>
+    </div>
+
+    <!-- Mensagem de Erro -->
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Botão de Conversão -->
+    <button 
+      type="button" 
+      class="btn btn-primary convert-btn" 
+      (click)="onConvert()"
+      [disabled]="!isFormValid || isLoading"
+    >
+      <span *ngIf="isLoading">Processando...</span>
+      <span *ngIf="!isLoading">Realizar Conversão</span>
+    </button>
+  </form>
+
+  <!-- Modal de Atualização de Taxa -->
+  <app-rate-update-modal 
+    *ngIf="showRateModal"
+    [currentRate]="currentRate"
+    (rateUpdated)="onRateUpdated($event)"
+    (modalClosed)="closeRateModal()"
+  ></app-rate-update-modal>
+</div>
+

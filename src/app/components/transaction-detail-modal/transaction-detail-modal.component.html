@@ -1,0 +1,73 @@
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Detalhes da Transação</h3>
+      <button class="close-btn" (click)="onClose()" type="button">&times;</button>
+    </div>
+
+    <div class="modal-body" *ngIf="transaction">
+      <div class="transaction-details">
+        <div class="detail-section">
+          <h4>Informações Gerais</h4>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>ID da Transação:</label>
+              <span class="transaction-id">{{ transaction.id }}</span>
+            </div>
+            <div class="detail-item">
+              <label>Data e Hora:</label>
+              <span>{{ transaction.date | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h4>Conversão Realizada</h4>
+          <div class="conversion-flow">
+            <div class="currency-box source">
+              <div class="currency-label">Moeda de Origem</div>
+              <div class="currency-name">{{ transaction.sourceCurrency }}</div>
+              <div class="currency-value">{{ transaction.value | number:'1.2-2' }}</div>
+            </div>
+
+            <div class="conversion-arrow">
+              <span>→</span>
+            </div>
+
+            <div class="currency-box target">
+              <div class="currency-label">Moeda de Destino</div>
+              <div class="currency-name">{{ transaction.targetCurrency }}</div>
+              <div class="currency-value">{{ transaction.convertedValue | number:'1.2-2' }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h4>Taxa de Câmbio Utilizada</h4>
+          <div class="exchange-rate-info">
+            <span class="rate-text">{{ getExchangeRateText() }}</span>
+            <small class="rate-note">Taxa vigente no momento da transação</small>
+          </div>
+        </div>
+
+        <div class="detail-section">
+          <h4>Resumo da Operação</h4>
+          <div class="operation-summary">
+            <p>
+              Conversão de <strong>{{ transaction.value | number:'1.2-2' }} {{ transaction.sourceCurrency }}</strong>
+              para <strong>{{ transaction.convertedValue | number:'1.2-2' }} {{ transaction.targetCurrency }}</strong>
+              realizada em {{ transaction.date | date:'dd/MM/yyyy' }} às {{ transaction.date | date:'HH:mm' }}.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-primary" (click)="onClose()">
+        Fechar
+      </button>
+    </div>
+  </div>
+</div>
+
